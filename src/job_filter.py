@@ -1,3 +1,4 @@
+import re
 from typing import Dict, List
 
 BLOCKED_GEO_PATTERNS: List[str] = [
@@ -12,6 +13,25 @@ BLOCKED_GEO_PATTERNS: List[str] = [
     "eu only",
     "eu citizens only",
     "schengen only",
+]
+
+BLOCKED_EXACT_LOCATIONS: List[str] = [
+    "us",
+    "usa",
+    "united states",
+    "usa, canada",
+    "canada",
+    "uk",
+    "united kingdom",
+]
+
+OPEN_GEO_HINTS: List[str] = [
+    "worldwide",
+    "anywhere",
+    "emea",
+    "global",
+    "turkey",
+    "türkiye",
 ]
 
 POSITIVE_WEIGHTS: Dict[str, int] = {
@@ -33,14 +53,27 @@ POSITIVE_WEIGHTS: Dict[str, int] = {
 }
 
 
-def is_geo_blocked(text: str) -> bool:
+def is_geo_blocked(text: str, location: str = "") -> bool:
     normalized = text.lower()
-    return any(pattern in normalized for pattern in BLOCKED_GEO_PATTERNS)
+    if any(pattern in normalized for pattern in BLOCKED_GEO_PATTERNS):
+        return True
+
+    loc = location.strip().lower()
+    if not loc:
+        return False
+
+    has_open_hint = any(hint in loc for hint in OPEN_GEO_HINTS)
+    if not has_open_hint:
+        if loc in BLOCKED_EXACT_LOCATIONS:
+            return True
+        if any(tag in loc for tag in ("usa", "united states")):
+            return True
+    return False
 
 
 def score_opportunity(title: str, description: str, location: str = "") -> Dict[str, object]:
     combined = f"{title} {description} {location}".lower()
-    if is_geo_blocked(combined):
+    if is_geo_blocked(combined, location=location):
         return {
             "eligible": False,
             "score": 0,
@@ -51,7 +84,7 @@ def score_opportunity(title: str, description: str, location: str = "") -> Dict[
     matched: List[str] = []
     score = 0
     for keyword, weight in POSITIVE_WEIGHTS.items():
-        if keyword in combined:
+        if re.search(rf"\b{re.escape(keyword)}\b", combined):
             matched.append(keyword)
             score += weight
 

@@ -37,3 +37,22 @@ def test_filter_opportunities_sorts_and_filters():
     assert len(filtered) == 2
     assert filtered[0]["url"] == "3"
     assert filtered[1]["url"] == "4"
+
+
+def test_blocks_usa_canada_location_without_only():
+    res = score_opportunity(
+        title="Customer Service Representative",
+        description="Remote support role.",
+        location="USA, Canada",
+    )
+    assert res["eligible"] is False
+    assert res["reason"] == "geo_blocked"
+
+
+def test_ai_keyword_does_not_match_inside_email():
+    res = score_opportunity(
+        title="Office Clerk",
+        description="Send an email with details.",
+        location="Worldwide",
+    )
+    assert "ai" not in res["matched_keywords"]
