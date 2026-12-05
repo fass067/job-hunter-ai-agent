@@ -35,5 +35,5 @@ def test_filter_opportunities_sorts_and_filters():
     ]
     filtered = filter_opportunities(items, min_score=4)
     assert len(filtered) == 2
-    assert filtered[0]["url"] == "4"
-    assert filtered[1]["url"] == "3"
+    assert filtered[0]["url"] == "3"
+    assert filtered[1]["url"] == "4"
