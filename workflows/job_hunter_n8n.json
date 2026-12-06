@@ -1,0 +1,198 @@
+{
+  "name": "My workflow",
+  "nodes": [
+    {
+      "parameters": {
+        "httpMethod": "POST",
+        "path": "job",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.webhook",
+      "typeVersion": 2.2,
+      "position": [
+        0,
+        0
+      ],
+      "id": "8a3e8908-7035-44ac-9ff3-4f4705376758",
+      "name": "Webhook",
+      "webhookId": "9fde66a0-c8ac-40a2-9409-9bea79b63170"
+    },
+    {
+      "parameters": {
+        "fieldToSplitOut": "body.opportunities",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.splitOut",
+      "typeVersion": 1.1,
+      "position": [
+        224,
+        0
+      ],
+      "id": "044b33cb-6b0c-4270-b5fb-60279be69c9e",
+      "name": "Split Out"
+    },
+    {
+      "parameters": {
+        "chatId": "YOUR_TELEGRAM_CHAT_ID",
+        "text": "=🚀 {{ $('Limit').item.json.title }}\n🏢 {{ $('Limit').item.json.company }} ({{ $('Limit').item.json.location }})\n\n{{ $json.content.parts[0].text }}\n\n🔗 {{ $('Limit').item.json.url }}",
+        "additionalFields": {
+          "appendAttribution": false
+        }
+      },
+      "type": "n8n-nodes-base.telegram",
+      "typeVersion": 1.2,
+      "position": [
+        1056,
+        0
+      ],
+      "id": "cdb9a880-ec80-4c27-b065-c069ff02b176",
+      "name": "Send a text message",
+      "webhookId": "4eea7d0b-21ec-4fb2-b2f6-6fe8855448b6",
+      "credentials": {
+        "telegramApi": {
+          "id": "pGVuOAl6xuEzGgrz",
+          "name": "Telegram account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "modelId": {
+          "__rl": true,
+          "mode": "list",
+          "value": "models/gemini-3-flash-preview"
+        },
+        "messages": {
+          "values": [
+            {
+              "content": "=Tu es un filtre strict pour Abdoul Karim (étudiant génie électrique en Turquie, français natif, turc B2+, anglais B2, Python/n8n, évaluation IA, trading).\nOffre : {{ $json.title }} chez {{ $json.company }} ({{ $json.location }}) | Source : {{ $json.source }}\n\nRéponds en français en 3 lignes courtes max :\n- Verdict : OUI ou NON (mets NON si poste senior 5+ ans, allemand requis, ou métier hors-profil).\n- Raison (1 courte phrase).\n- Accroche prête à envoyer (2 phrases max dans la langue de l'offre, uniquement si OUI)."
+            }
+          ]
+        },
+        "builtInTools": {},
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.googleGemini",
+      "typeVersion": 1.2,
+      "position": [
+        672,
+        0
+      ],
+      "id": "a2f0bde3-ab32-432c-8989-dabb3842d1bf",
+      "name": "Message a model",
+      "credentials": {
+        "googlePalmApi": {
+          "id": "wINz3D4H1iKeDxaU",
+          "name": "Google Gemini(PaLM) Api account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "maxItems": 4
+      },
+      "type": "n8n-nodes-base.limit",
+      "typeVersion": 1,
+      "position": [
+        448,
+        0
+      ],
+      "id": "f9aaa069-f6eb-4b65-8599-9a7d96dcf45b",
+      "name": "Limit"
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 4
+          },
+          "conditions": [
+            {
+              "id": "5428db8b-f415-4f46-a442-953fdf539af1",
+              "leftValue": "={{ $json.content.parts[0].text }}",
+              "rightValue": "OUI",
+              "operator": {
+                "type": "string",
+                "operation": "contains"
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.4,
+      "position": [
+        1168,
+        144
+      ],
+      "id": "cae522b2-4bad-423d-a41d-a8bc492b1f78",
+      "name": "If"
+    }
+  ],
+  "connections": {
+    "Webhook": {
+      "main": [
+        [
+          {
+            "node": "Split Out",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Split Out": {
+      "main": [
+        [
+          {
+            "node": "Limit",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Message a model": {
+      "main": [
+        [
+          {
+            "node": "If",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Limit": {
+      "main": [
+        [
+          {
+            "node": "Message a model",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "If": {
+      "main": [
+        [
+          {
+            "node": "Send a text message",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "settings": {
+    "executionOrder": "v1",
+    "binaryMode": "separate"
+  }
+}
