@@ -66,3 +66,13 @@ def test_blocks_single_country_non_open_location():
     )
     assert res["eligible"] is False
     assert res["reason"] == "geo_blocked"
+
+
+def test_blocks_single_country_non_open_location():
+    res = score_opportunity(
+        title="Data Analyst",
+        description="Remote Python role.",
+        location="Japan, South Korea",
+    )
+    assert res["eligible"] is False
+    assert res["reason"] == "geo_blocked"
