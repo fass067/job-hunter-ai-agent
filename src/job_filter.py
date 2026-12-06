@@ -15,16 +15,6 @@ BLOCKED_GEO_PATTERNS: List[str] = [
     "schengen only",
 ]
 
-BLOCKED_EXACT_LOCATIONS: List[str] = [
-    "us",
-    "usa",
-    "united states",
-    "usa, canada",
-    "canada",
-    "uk",
-    "united kingdom",
-]
-
 OPEN_GEO_HINTS: List[str] = [
     "worldwide",
     "anywhere",
@@ -32,6 +22,7 @@ OPEN_GEO_HINTS: List[str] = [
     "global",
     "turkey",
     "türkiye",
+    "international",
 ]
 
 POSITIVE_WEIGHTS: Dict[str, int] = {
@@ -59,16 +50,10 @@ def is_geo_blocked(text: str, location: str = "") -> bool:
         return True
 
     loc = location.strip().lower()
-    if not loc:
+    if not loc or loc == "remote":
         return False
 
-    has_open_hint = any(hint in loc for hint in OPEN_GEO_HINTS)
-    if not has_open_hint:
-        if loc in BLOCKED_EXACT_LOCATIONS:
-            return True
-        if any(tag in loc for tag in ("usa", "united states")):
-            return True
-    return False
+    return not any(hint in loc for hint in OPEN_GEO_HINTS)
 
 
 def score_opportunity(title: str, description: str, location: str = "") -> Dict[str, object]:
