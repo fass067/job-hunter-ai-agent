@@ -12,9 +12,11 @@ OPEN_GEO_HINTS: List[str] = [
 ]
 
 POSITIVE_WEIGHTS: Dict[str, int] = {
-    "n8n": 4, "python": 3, "french": 3, "français": 3, "turkish": 3,
-    "türkçe": 3, "turkey": 3, "türkiye": 3, "worldwide": 3, "emea": 2,
-    "remote": 2, "automation": 2, "ai": 2, "support": 2, "electrical": 2,
+    "n8n": 4, "esp32": 4, "arduino": 4, "python": 3, "french": 3, "français": 3,
+    "turkish": 3, "türkçe": 3, "turkey": 3, "türkiye": 3, "worldwide": 3,
+    "iot": 3, "whatsapp": 3, "chatbot": 3, "embedded": 3, "firmware": 3, "rag": 3,
+    "emea": 2, "remote": 2, "automation": 2, "ai": 2, "support": 2,
+    "electrical": 2, "llm": 2, "workflow": 2,
 }
 
 
