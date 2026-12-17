@@ -7,6 +7,15 @@ BLOCKED_GEO_PATTERNS: List[str] = [
     "eu only", "eu citizens only", "schengen only",
 ]
 
+BLOCKED_SENIORITY_PATTERNS: List[str] = [
+    "senior", "sr", "staff", "principal", "director", "vp", "vice president",
+    "head of", "chief", "cto", "cpo", "ceo", "cfo", "cio",
+    "manager", "architect", "distinguished", "fellow",
+    "tech lead", "team lead", "technical lead", "engineering lead",
+    "lead engineer", "lead developer", "lead software", "lead data", "lead ai",
+    "iii", "iv", "l5", "l6", "l7",
+]
+
 OPEN_GEO_HINTS: List[str] = [
     "worldwide", "anywhere", "emea", "global", "turkey", "türkiye", "international",
 ]
@@ -29,10 +38,17 @@ def is_geo_blocked(text: str, location: str = "") -> bool:
     return not any(h in loc for h in OPEN_GEO_HINTS)
 
 
+def is_seniority_blocked(title: str) -> bool:
+    t = title.lower()
+    return any(re.search(rf"\b{re.escape(p)}\b", t) for p in BLOCKED_SENIORITY_PATTERNS)
+
+
 def score_opportunity(title: str, description: str, location: str = "") -> Dict[str, object]:
     combined = f"{title} {description} {location}".lower()
     if is_geo_blocked(combined, location=location):
         return {"eligible": False, "score": 0, "matched_keywords": [], "reason": "geo_blocked"}
+    if is_seniority_blocked(title):
+        return {"eligible": False, "score": 0, "matched_keywords": [], "reason": "seniority_blocked"}
     matched = [k for k in POSITIVE_WEIGHTS if re.search(rf"\b{re.escape(k)}\b", combined)]
     score = sum(POSITIVE_WEIGHTS[k] for k in matched)
     return {
